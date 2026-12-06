@@ -1,0 +1,7 @@
+boto3==1.44.13
+numpy==2.3.2
+pandas==2.3.3
+scikit-learn==1.8.0
+fastapi==0.127.0
+uvicorn==0.40.0
+python-dotenv==1.2.1
