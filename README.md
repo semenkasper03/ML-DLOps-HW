@@ -1,1 +1,64 @@
 # ДЗ1 ML/DLOps
+
+Каспер Семен Михайлович
+
+Предсказание цены жилья по характеристикам объявления. Данные читаются из
+`s3://mlops26-course-bucket/prepared/listings.csv` через boto3.
+
+## Модель
+
+Числовые пропуски заполняются медианой, категориальные - модой. Категории
+кодируются OneHotEncoder. Модель - RandomForest для log1p(price), прогноз
+возвращается в исходную шкалу. Предобработка и модель объединены в Pipeline.
+
+После удаления дублей осталось 19 191 строка. Разделение сделано по listing_id,
+чтобы снимки одного объявления не попали в разные части: train 15 299,
+test 3 892, random_state=42. Все преобразования обучаются только на train.
+
+На test: MAE = 91.69, RMSE = 349.13, R² = 0.226.
+У базового прогноза медианой MAE = 150.19. Большие ошибки остаются на дорогом жилье.
+
+## Файлы
+
+- `01_training.ipynb` - чтение данных, подготовка и обучение.
+- `02_pipeline.ipynb` - Pipeline, pickle и прогноз после загрузки.
+- `utils.py` - общие функции; `train.py` - обучение; `api.py` - FastAPI.
+- Два Dockerfile и `compose.yaml` - запуск обучения и API с общим volume.
+
+## Запуск
+
+Нужны Docker и Docker Compose. Скопируйте `.env.example` в `.env`, заполните
+`AWS_ACCESS_KEY_ID` и `AWS_SECRET_ACCESS_KEY` ключами из чата курса.
+Остальные настройки S3 уже указаны в шаблоне. `.env` не загружается в Git.
+
+```powershell
+docker compose up --build
+```
+
+Сначала train сохраняет `/models/model.pkl` и завершается. Затем API загружает
+модель из того же volume без повторного обучения. Порт API - 8000.
+
+Пример запроса в PowerShell:
+
+```powershell
+$body = '{"instances":[{"latitude":51.51,"longitude":-0.13,"accommodates":2,"bathrooms":1,"bedrooms":1,"beds":1,"minimum_nights":2,"neighbourhood_cleansed":"Westminster","property_type":"Entire rental unit","room_type":"Entire home/apt"}]}'
+Invoke-RestMethod http://localhost:8000/predict -Method Post -ContentType 'application/json' -Body $body
+```
+
+Ответ: `{"predictions": [270.286]}` (примерно). Документация: `http://localhost:8000/docs`.
+Для остановки: `docker compose down`.
+
+## Ноутбуки и локальный запуск
+
+Python 3.13, команды из корня проекта, S3 настраивается через тот же `.env`:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m pip install notebook==7.5.3
+python -m notebook
+```
+
+Выполните ячейки каждого ноутбука сверху вниз. Второй создаёт `models/model.pkl`.
+Без Jupyter можно выполнить `python train.py`, затем `uvicorn api:app --port 8000`.
+
+Оба ноутбука и API проверены локально. Запуск Docker пока не проверен.
