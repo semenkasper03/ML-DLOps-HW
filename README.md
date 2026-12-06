@@ -15,7 +15,7 @@
 чтобы снимки одного объявления не попали в разные части: train 15 299,
 test 3 892, random_state=42. Все преобразования обучаются только на train.
 
-На test: MAE = 91.69, RMSE = 349.13, R² = 0.226.
+Результат в ноутбуке на test: MAE = 91.69, RMSE = 349.13, R² = 0.226.
 У базового прогноза медианой MAE = 150.19. Большие ошибки остаются на дорогом жилье.
 
 ## Файлы
@@ -45,7 +45,7 @@ $body = '{"instances":[{"latitude":51.51,"longitude":-0.13,"accommodates":2,"bat
 Invoke-RestMethod http://localhost:8000/predict -Method Post -ContentType 'application/json' -Body $body
 ```
 
-Ответ: `{"predictions": [270.286]}` (примерно). Документация: `http://localhost:8000/docs`.
+Ответ содержит список прогнозов в поле `predictions`. Документация: `http://localhost:8000/docs`.
 Для остановки: `docker compose down`.
 
 ## Ноутбуки и локальный запуск
@@ -61,4 +61,4 @@ python -m notebook
 Выполните ячейки каждого ноутбука сверху вниз. Второй создаёт `models/model.pkl`.
 Без Jupyter можно выполнить `python train.py`, затем `uvicorn api:app --port 8000`.
 
-Оба ноутбука и API проверены локально. Запуск Docker пока не проверен.
+Оба ноутбука, API и запуск через Docker Compose проверены.
