@@ -89,3 +89,6 @@ python -m pytest -q
 Проверяются mock-чтение S3, подготовка и разделение данных, Pipeline,
 pickle и API через TestClient. Используются маленькие искусственные данные.
 Доступ к S3, Docker и полное обучение для тестов не нужны.
+
+Тот же pytest запускается в GitHub Actions при push и pull_request.
+[Результаты CI](https://github.com/semenkasper03/ML-DLOps-HW/actions/workflows/tests.yml).
