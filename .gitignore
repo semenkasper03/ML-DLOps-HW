@@ -4,5 +4,12 @@ __pycache__/
 .ipynb_checkpoints/
 models/
 *.csv
+!examples/*.csv
 *.pkl
 secretkeys.py
+mlflow.db*
+mlflow_artifacts/
+mlruns/
+.pytest_cache/
+.streamlit/
+*.log

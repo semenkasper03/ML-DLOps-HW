@@ -78,9 +78,9 @@ def build_preprocessor():
     ], remainder="drop")
 
 
-def build_pipeline():
+def build_pipeline(n_estimators=160, min_samples_leaf=2, max_depth=None):
     forest = RandomForestRegressor(
-        n_estimators=160, min_samples_leaf=2,
+        n_estimators=n_estimators, min_samples_leaf=min_samples_leaf, max_depth=max_depth,
         max_features=0.8, random_state=42, n_jobs=-1,
     )
     # Логарифм уменьшает асимметрию цены; predict вернёт исходную шкалу.
