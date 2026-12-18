@@ -1,0 +1,5 @@
+-r requirements-dev.txt
+mlflow==3.18.2
+streamlit==1.68.0
+matplotlib==3.10.0
+notebook==7.5.3
